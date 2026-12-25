@@ -997,66 +997,6 @@
   $('#btn-howto') && $('#btn-howto').addEventListener('click', function () { sfx.tap(); $('#howto-modal').classList.remove('hidden'); });
   $('#btn-howto-close') && $('#btn-howto-close').addEventListener('click', function () { $('#howto-modal').classList.add('hidden'); });
 
-  /* ---------- خطّاف اختبار (#qa) ---------- */
-  if (location.hash === '#qa') {
-    window.__qa = {
-      stage: function (i) { openStage(i); const m = $('#story-modal'); if (m) m.classList.add('hidden'); return true; },
-      exam: function () { startExam(); return true; },
-      q: function (id) {
-        const q = G.questions.filter(x => x.id === id)[0] || G.exam.filter(x => x.id === id)[0];
-        if (!q) return -1;
-        if (G.exam.indexOf(q) >= 0) { startExam(); R.n = R.list.indexOf(q); renderQuestion(); return R.n; }
-        openStage(q.s); const m = $('#story-modal'); if (m) m.classList.add('hidden');
-        R.n = R.list.indexOf(q); renderQuestion(); return R.n;
-      },
-      next: function () { const b = $('#btn-next'); if (b && !b.hidden) { b.click(); return true; } return false; },
-      solve: function () {
-        const q = R && R.list[R.n]; if (!q) return false;
-        if (q.t === 'mcq' || q.t === 'map') {
-          const btns = $$('#q-area .opt, #map-opts .opt');
-          const want = q.t === 'mcq' ? q.o[q.a] : q.a;
-          const hit = btns.filter(b => b.textContent.trim().slice(1) === want)[0] || btns.filter(b => b.textContent.indexOf(want) >= 0)[0];
-          if (hit) { hit.click(); return true; }
-          return false;
-        }
-        if (q.t === 'tf') { const btns = $$('#q-area .opt'); btns[q.a ? 0 : 1].click(); return true; }
-        if (q.t === 'match') {
-          q.pairs.forEach(function (p) {
-            const l = $$('#m-left .m-item').filter(x => x.textContent === p[0])[0];
-            const r = $$('#m-right .m-item').filter(x => x.textContent === p[1])[0];
-            if (l) l.click(); if (r) r.click();
-          });
-          return true;
-        }
-        if (q.t === 'order') {
-          q.items.forEach(function (t) {
-            const b = $$('#o-pool .m-item').filter(x => x.textContent === t)[0];
-            if (b) b.click();
-          });
-          return true;
-        }
-        if (q.t === 'sort') {
-          q.items.forEach(function (it) {
-            const card = $$('#s-pool .m-item').filter(x => x.textContent === it[0])[0];
-            if (card) { card.click(); const bin = $$('#q-area .bin')[it[1]]; if (bin) bin.click(); }
-          });
-          return true;
-        }
-        return false;
-      },
-      data: function () {
-        return {
-          stages: G.stages.length,
-          exam: G.exam.length,
-          qs: G.questions.map(function (q) { return { id: q.id, t: q.t, s: q.s, items: q.t === 'sort' ? q.items : null, bins: q.t === 'sort' ? (q.bins || null) : null }; })
-        };
-      },
-      state: function () {
-        const q = R && R.list[R.n];
-        return { n: R && R.n, type: q && q.t, next: !$('#btn-next').hidden, screen: ($$('.screen.active')[0] || {}).id };
-      }
-    };
-  }
 
   /* ---------- تشغيل ---------- */
   paintIcons(document);
