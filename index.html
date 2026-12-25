@@ -41,16 +41,17 @@
   <!-- ====== ١) البداية ====== -->
   <section id="screen-intro" class="screen active">
     <div class="hero">
-      <img id="cover-img" src="assets/cover.jpg" alt="غلاف بعثة الأطلس الأفريقي — عباقرة الدراسات مع مستر جاد">
+      <img id="cover-img" src="assets/cover.jpg" alt="غلاف بعثة الأطلس الأفريقي — عباقرة الدراسات مع مستر جاد" onerror="this.onerror=null;if(window.COVER_SRC)this.src=window.COVER_SRC;">
       <div class="hero-ov">
         <span class="hero-brand">مهندس الدراسات · أ. محمد جمال جاد</span>
         <h1 class="hero-title">عباقرة <em>الدراسات</em></h1>
         <p class="hero-sub">مع مستر جاد</p>
-        <span class="hero-tag">بعثة الأطلس الأفريقي · أولى إعدادي</span>
+        <span class="hero-tag">بعثة الأطلس الأفريقي · الصف الأول الإعدادي</span>
       </div>
     </div>
     <div class="intro-body">
-      <div class="intro-mascot" id="intro-mascot"></div>
+      <div class="intro-mascot"><img id="mascot-photo" class="mascot-photo" alt="مستر جاد" src="" /></div>
+      <div id="intro-mascot" hidden></div>
       <p class="intro-lead">بعثة استكشاف في قارة أفريقيا: ١٣ محطة على خريطة حقيقية من حدود الدول، من جبال أطلس لغابات الكونغو، وبعدها رحلة في الزمن لمصر القديمة.</p>
       <ul class="feat-list">
         <li><i data-icon="map"></i><span>خرائط حقيقية: قارة أفريقيا ومصر</span></li>
@@ -242,9 +243,11 @@
 
 <div id="toast" class="toast"></div>
 
+<script src="assets/cover.js?v=1"></script>
 <script src="assets/config.js?v=1"></script>
 <script src="assets/mapdata.js?v=1"></script>
 <script src="assets/questions.js?v=1"></script>
+<script>if(window.COVER_SRC){document.getElementById("cover-img").src=window.COVER_SRC;} if(window.MASCOT_SRC){var m=document.getElementById("mascot-photo"); if(m) m.src=window.MASCOT_SRC;}</script>
 <script src="assets/game.js?v=1"></script>
 </body>
 </html>
