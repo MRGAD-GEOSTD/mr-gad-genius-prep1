@@ -864,6 +864,33 @@
   $('#btn-to-cert') && $('#btn-to-cert').addEventListener('click', async function () { sfx.tap(); show('screen-cert'); await drawCert(); });
   $('#btn-cert-map') && $('#btn-cert-map').addEventListener('click', function () { sfx.tap(); renderMap(); show('screen-map'); });
 
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+  function drawDiamonds(ctx, cx, cy, halfW) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(15,107,92,.3)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(cx - halfW, cy); ctx.lineTo(cx - 40, cy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx + 40, cy); ctx.lineTo(cx + halfW, cy); ctx.stroke();
+    [[-halfW, 6], [halfW, 6]].forEach(function (d) {
+      ctx.save(); ctx.translate(cx + d[0], cy); ctx.rotate(Math.PI / 4);
+      ctx.fillStyle = '#E9B44C'; ctx.fillRect(-d[1], -d[1], d[1] * 2, d[1] * 2); ctx.restore();
+    });
+    for (var i = -2; i <= 2; i++) {
+      var sz = i === 0 ? 9 : (Math.abs(i) === 1 ? 6 : 4);
+      ctx.save(); ctx.translate(cx + i * 26, cy); ctx.rotate(Math.PI / 4);
+      ctx.fillStyle = i === 0 ? '#E9B44C' : 'rgba(233,180,76,.6)';
+      ctx.fillRect(-sz, -sz, sz * 2, sz * 2); ctx.restore();
+    }
+    ctx.restore();
+  }
+
   /* ---------- الشهادة ---------- */
   async function drawCert() {
     try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (e) {}
@@ -888,43 +915,55 @@
     ctx.fillText('بعثة الأطلس الأفريقي — الصف الأول الإعدادي', W / 2, 350);
     ctx.strokeStyle = 'rgba(15,107,92,.35)'; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(300, 392); ctx.lineTo(W - 300, 392); ctx.stroke();
-    /* الاسم */
+    /* الاسم داخل لوحة دهبية */
     ctx.fillStyle = '#6B7A73'; ctx.font = '600 30px Cairo, sans-serif';
     ctx.fillText('تُمنح هذه الشهادة بكل فخر إلى', W / 2, 448);
+    const plaqueW = 860, plaqueH = 156, plaqueY = 478;
+    roundRect(ctx, W / 2 - plaqueW / 2, plaqueY, plaqueW, plaqueH, 28);
+    ctx.fillStyle = 'rgba(255,255,255,.94)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(233,180,76,.95)'; ctx.lineWidth = 4; ctx.stroke();
+    roundRect(ctx, W / 2 - plaqueW / 2 + 11, plaqueY + 11, plaqueW - 22, plaqueH - 22, 20);
+    ctx.strokeStyle = 'rgba(15,107,92,.22)'; ctx.lineWidth = 2; ctx.stroke();
     const nm = S.name || 'بطل الدراسات';
-    let size = 96;
+    let size = 84;
     ctx.font = '900 ' + size + 'px Cairo, sans-serif';
-    while (size > 46 && ctx.measureText(nm).width > 800) { size -= 4; ctx.font = '900 ' + size + 'px Cairo, sans-serif'; }
-    ctx.fillStyle = '#0F6B5C'; ctx.fillText(nm, W / 2, 545);
-    ctx.strokeStyle = '#E9B44C'; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.moveTo(W / 2 - 330, 606); ctx.lineTo(W / 2 + 330, 606); ctx.stroke();
-    /* النص */
+    while (size > 40 && ctx.measureText(nm).width > plaqueW - 90) { size -= 4; ctx.font = '900 ' + size + 'px Cairo, sans-serif'; }
+    ctx.fillStyle = '#0F6B5C';
+    ctx.fillText(nm, W / 2, plaqueY + plaqueH / 2 + 6);
+    /* النص — من غير أي أرقام أو درجات (طلب مستر جاد) */
     ctx.fillStyle = '#2C3E38'; ctx.font = '700 31px Cairo, sans-serif';
-    ctx.fillText('لإتمامه بعثة الأطلس الأفريقي في الدراسات الاجتماعية', W / 2, 668);
-    ctx.fillText('والتغلب على ' + ar(TOTAL) + ' محطة وامتحان البعثة الشامل', W / 2, 716);
-    const ex = S.exam || {};
-    ctx.fillStyle = '#0A4A40'; ctx.font = '900 46px Cairo, sans-serif';
-    ctx.fillText('النتيجة: ' + ar(ex.score || 0) + ' من ' + ar(ex.total || G.exam.length) + '  ·  ' + (ex.grade || '—'), W / 2, 806);
-    ctx.fillStyle = '#6B7A73'; ctx.font = '700 28px Cairo, sans-serif';
-    ctx.fillText('النجوم: ' + ar(totalStars()) + ' من ' + ar(MAX_STARS) + '   ·   التاريخ: ' + arabicDate(), W / 2, 868);
+    ctx.fillText('لإتمامه بعثة الأطلس الأفريقي في الدراسات الاجتماعية بنجاح،', W / 2, 690);
+    ctx.fillText('وإظهاره حماسًا وشغفًا في كل تحدٍّ واجهه.', W / 2, 738);
+
+    drawDiamonds(ctx, W / 2, 798, 300);
+
+    /* شريط التشجيع */
+    ctx.fillStyle = '#0F6B5C'; ctx.fillRect(W / 2 - 410, 836, 820, 70);
+    ctx.strokeStyle = '#E9B44C'; ctx.lineWidth = 3; ctx.strokeRect(W / 2 - 410, 836, 820, 70);
+    ctx.fillStyle = '#F7DFAE'; ctx.font = '700 27px Cairo, sans-serif';
+    ctx.fillText('كل خطوة بتخطيها بتقرّبك من حلمك… استمر يا بطل.', W / 2, 872);
+
+    /* التاريخ */
+    ctx.fillStyle = '#6B7A73'; ctx.font = '700 26px Cairo, sans-serif';
+    ctx.fillText('التاريخ: ' + arabicDate(), W / 2, 950);
     /* الختم */
-    ctx.beginPath(); ctx.arc(W / 2, 1000, 86, 0, Math.PI * 2);
+    ctx.beginPath(); ctx.arc(W / 2, 1054, 74, 0, Math.PI * 2);
     ctx.fillStyle = 'rgba(15,107,92,.08)'; ctx.fill();
     ctx.strokeStyle = '#C6552F'; ctx.lineWidth = 6; ctx.stroke();
-    ctx.beginPath(); ctx.arc(W / 2, 1000, 68, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(198,85,47,.55)'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.beginPath(); ctx.arc(W / 2, 1054, 58, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(198,85,47,.55)'; ctx.lineWidth = 2; ctx.stroke();
     ctx.fillStyle = '#C6552F'; ctx.font = '900 26px Cairo, sans-serif';
-    ctx.fillText('ختم', W / 2, 986); ctx.fillText('البعثة', W / 2, 1018);
+    ctx.fillText('ختم', W / 2, 1040); ctx.fillText('البعثة', W / 2, 1072);
     /* التوقيع */
     ctx.fillStyle = '#0F6B5C'; ctx.font = '900 40px Cairo, sans-serif';
-    ctx.fillText('أ. محمد جمال جاد', W / 2, 1150);
+    ctx.fillText('أ. محمد جمال جاد', W / 2, 1192);
     ctx.fillStyle = '#6B7A73'; ctx.font = '700 26px Cairo, sans-serif';
-    ctx.fillText('مدرس الدراسات الاجتماعية', W / 2, 1196);
+    ctx.fillText('مدرس الدراسات الاجتماعية', W / 2, 1234);
     ctx.fillStyle = '#0A4A40'; ctx.font = '700 24px Cairo, sans-serif';
-    ctx.fillText(CFG.siteUrl, W / 2, 1260);
+    ctx.fillText(CFG.siteUrl, W / 2, 1286);
     ctx.fillStyle = '#6B7A73'; ctx.font = '700 24px Cairo, sans-serif';
-    ctx.fillText('واتساب: ' + CFG.phone, W / 2, 1300);
+    ctx.fillText('واتساب: ' + CFG.phone, W / 2, 1324);
     ctx.fillStyle = 'rgba(15,107,92,.5)'; ctx.font = '700 22px Cairo, sans-serif';
-    ctx.fillText('«مع مستر جاد... هتلعب بالدراسات لعب»', W / 2, 1352);
+    ctx.fillText('«مع مستر جاد... هتلعب بالدراسات لعب»', W / 2, 1368);
   }
   $('#btn-download-cert') && $('#btn-download-cert').addEventListener('click', function () {
     sfx.tap();
